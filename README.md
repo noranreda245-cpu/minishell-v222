@@ -1,80 +1,62 @@
-# Mini Shell
+# 🐚 Mini Shell
 
-A small Unix-like command-line interpreter written in C. **Flex** tokenizes the input, **Bison** parses it, and the commands run through POSIX system calls (`fork`, `execvp`, `waitpid`, `pipe`, `dup2`, `open`, `close`).
+> A tiny Unix shell, built from scratch in C with Flex and Bison.
 
-## Features
-
-| Feature | Example |
-|---|---|
-| External commands (searched in `PATH`) | `ls -l src` |
-| Built-ins | `cd <dir>`, `pwd`, `exit` |
-| Input / output redirection | `cat < in.txt`, `echo hi > out.txt`, `echo hi >> out.txt` |
-| Single pipe | `ls src \| grep .c` |
-| Background execution | `sleep 1 &` |
-| Variables | `NAME=value`, `echo $NAME` |
-| Comments | `ls # list files` |
-
-## Getting Started
-
-Requirements: `gcc`, `make`, `flex`, `bison`.
+## ⚡ Quick Start
 
 ```bash
-# Debian / Ubuntu
-sudo apt-get install build-essential flex bison
-
-git clone https://github.com/kady-x/minishell.git
-cd minishell
+sudo apt-get install build-essential flex bison   # Debian / Ubuntu
 make
 ./minishell
 ```
 
-Leave the shell with `exit` or `Ctrl+D`. Run `make clean` to remove build output.
-
-## Screenshots
-
-These images are rendered from the output of real runs of the shell.
-
-### Build
-![Building with make](screenshots/build.png)
-
-### Built-in commands
-![cd and pwd, including error cases](screenshots/builtins.png)
-
-### Environment variables
-![Setting and expanding variables](screenshots/env_variables.png)
-
-### I/O redirection
-![Output, append and input redirection](screenshots/io_redirection.png)
-
-### Pipes and background jobs
-![A pipe and a background command](screenshots/pipes_and_background.png)
-
-### Errors and exit
-![Unknown command, syntax errors and exit](screenshots/errors_and_exit.png)
-
-## Limitations
-
-- Only one pipe per command line.
-- No quoting or escaping: quotes are passed through as ordinary characters.
-- No `;`, `&&`, `||`, `2>`, wildcards, `${VAR}` or `$?`.
-- `#` starts a comment even in the middle of a word.
-- Redirection is not applied to built-ins (for example, `pwd > file` prints to the terminal).
-- **Known bug:** input such as `ls --color=auto`, `echo a=b`, `ls | wc | wc` or `echo x & y` runs only the first part and then **exits the shell**.
-
-## Project Structure
+## 💻 Try It
 
 ```text
-.
-├── src/
-│   ├── command.h / command.c     # Command and pipeline data structures
-│   ├── builtins.h / builtins.c   # Built-in commands (cd, pwd, exit)
-│   ├── executor.h / executor.c   # Process execution, redirection and pipes
-│   └── main.c                    # Main REPL loop and prompt handling
-├── parser/
-│   ├── shell.l                   # Flex scanner specification
-│   └── shell.y                   # Bison grammar
-├── screenshots/                  # Images used in this README
-├── Makefile
-├── LICENSE
-└── README.md
+minishell> echo first_line > out.txt
+minishell> echo second_line >> out.txt
+minishell> cat < out.txt
+first_line
+second_line
+minishell> cat out.txt | wc -l
+2
+minishell> COURSE=CSE233_OS
+minishell> echo $COURSE
+CSE233_OS
+minishell> exit
 ```
+
+## ✨ What It Can Do
+
+- **Run programs** found in your `PATH`
+- **Built-ins:** `cd`, `pwd`, `exit`
+- **Redirect** input and output: `<`, `>`, `>>`
+- **Pipe** two commands together: `ls src | grep .c`
+- **Run in the background:** `sleep 1 &`
+- **Variables:** `NAME=value`, then `$NAME`
+- **Comments:** anything after `#`
+
+## ⚙️ How It Works
+
+```text
+your input  →  Flex (tokens)  →  Bison (grammar)  →  Executor (fork / exec / pipe)
+```
+
+| File | Role |
+|---|---|
+| `parser/shell.l` | Splits the line into tokens and expands variables |
+| `parser/shell.y` | Turns tokens into commands |
+| `src/executor.c` | Runs processes, redirections and pipes |
+| `src/builtins.c` | `cd`, `pwd`, `exit` |
+| `src/command.c` | Command and pipeline data structures |
+| `src/main.c` | The main prompt loop |
+
+## 🚧 Known Limitations
+
+- One pipe per line only.
+- No quotes, `;`, `&&`, `||`, `2>`, wildcards, `${VAR}` or `$?`.
+- `#` starts a comment even in the middle of a word.
+- Redirection does not apply to built-ins.
+- **Bug:** lines such as `ls --color=auto`, `echo a=b`, `ls | wc | wc` or `echo x & y` run only the first part, then the shell exits.
+
+---
